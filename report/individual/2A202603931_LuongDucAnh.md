@@ -4,7 +4,7 @@
 
 - **Họ tên:** Lương Đức Anh
 - **MSSV (trùng `student.yaml`):** `2A202603931`
-- **Email:** *(điền email cá nhân trước khi nộp)*
+- **Email:** `lda@ldlda.com`
 - **Link repository:** https://github.com/ldlda/K5-Track2-DAY26-LuongDucAnh-2A202603931-LLMOps-AgentOps-Release-Observability
 - **Dataset version (in ra khi chạy `eval`):** `ds-a45f623216` (mùa cao điểm Bonus B2: `ds-233deadec5`)
 - **Hệ điều hành / Python:** Linux / Python 3.12.16 (`.venv`)
@@ -12,11 +12,10 @@
 ## 2. CP1 — Trace agent ADK
 
 - **4 trace trên Langfuse Cloud (user `2A202603931`, model `gemini-3.5-flash` qua Vertex AI ADC):**
-  - **Example 1** (Hello world agent có span tool `say_hello`): trace id `3b18976a5dfbfbf76052e7c2eaf075fc` — gồm 5 observation: `invocation [hello_app]` → `agent_run [hello_agent]` → `call_llm` → `say_hello` → `call_llm`.
-  - **Example 2** (Named trace `hello-agent-request`, tags `["google-adk", "cookbook"]`, metadata `{"example": "named-trace"}`): trace id `35ce6f36c9dd2894203d7d804409d86e` — gồm 5 observation (có span tool `say_hello` và đầy đủ tên/tag/metadata).
-  - **Example 3** (`research-pipeline`, workflow tuần tự `START -> researcher -> writer`): trace id `70dc00ec1f2abdb99276ef47bf675375` — gồm 6 observation với span riêng cho `agent_run [researcher]` và `agent_run [writer]`, truyền kết quả qua session state `output_key="research_notes"` và placeholder `{research_notes}`.
-  - **Example 4** (`adk-request`, score `user-feedback = 1`, `NUMERIC`, comment `"The answer was helpful."`): trace id `59bdaf341a47811c8129c39fc83f4f8a` — `Scored trace_id: 59bdaf341a47811c8129c39fc83f4f8a`.
-  - *(Lưu ý: chụp ảnh 4 trace trên từ Langfuse Cloud vào `submission/evidence/` hoặc bật Share public link trên từng trace.)*
+  - **Example 1** (Hello world agent có span tool `say_hello`): trace id [`3b18976a5dfbfbf76052e7c2eaf075fc`](https://us.cloud.langfuse.com/project/cmxk4l04l046gad0dtaxam7a1/traces/3b18976a5dfbfbf76052e7c2eaf075fc) — gồm 5 observation: `invocation [hello_app]` → `agent_run [hello_agent]` → `call_llm` → `say_hello` → `call_llm`.
+  - **Example 2** (Named trace `hello-agent-request`, tags `["google-adk", "cookbook"]`, metadata `{"example": "named-trace"}`): trace id [`35ce6f36c9dd2894203d7d804409d86e`](https://us.cloud.langfuse.com/project/cmxk4l04l046gad0dtaxam7a1/traces/35ce6f36c9dd2894203d7d804409d86e) — gồm 5 observation (có span tool `say_hello` và đầy đủ tên/tag/metadata).
+  - **Example 3** (`research-pipeline`, workflow tuần tự `START -> researcher -> writer`): trace id [`70dc00ec1f2abdb99276ef47bf675375`](https://us.cloud.langfuse.com/project/cmxk4l04l046gad0dtaxam7a1/traces/70dc00ec1f2abdb99276ef47bf675375) — gồm 6 observation với span riêng cho `agent_run [researcher]` và `agent_run [writer]`, truyền kết quả qua session state `output_key="research_notes"` và placeholder `{research_notes}`.
+  - **Example 4** (`adk-request`, score `user-feedback = 1`, `NUMERIC`, comment `"The answer was helpful."`): trace id [`59bdaf341a47811c8129c39fc83f4f8a`](https://us.cloud.langfuse.com/project/cmxk4l04l046gad0dtaxam7a1/traces/59bdaf341a47811c8129c39fc83f4f8a) — `Scored trace_id: 59bdaf341a47811c8129c39fc83f4f8a`.
 - **Vì sao Example 2 phải dùng `run_async()`:**
   - `propagate_attributes(trace_name=..., tags=..., metadata=...)` gắn các thuộc tính vào **OpenTelemetry `contextvars` context** của coroutine/thread hiện tại.
   - Hàm đồng bộ `runner.run()` của Google ADK tạo một **background thread / event loop riêng** để chạy vòng lặp async bên trong, nên OTel `contextvars` từ block `with propagate_attributes(...)` ở thread chính **không tự động lan truyền** sang các span được sinh trong thread con.
@@ -35,9 +34,9 @@
   - `p95_latency_ms = 1071 ms`, `cost_per_item_usd = $0.000064`
 - **Field yếu nhất và 2 trace minh họa:**
   - Field yếu nhất là **`escalate` (65.0%)** — sai 7/20 ticket (vì prompt `v1.yaml` chỉ nêu `escalate là true hoặc false`, không có luật cụ thể khi nào cần chuyển cấp).
-  - **Trace 1 (`T030`)**: trace id `cc2417cda71e427744a7a536aa4e5f2c` — ticket màn hình 27 inch bị móp hộp, vỡ sản phẩm (`hang_hong / P1`), model trả `escalate: false` (sai, lẽ ra phải `true`).
-  - **Trace 2 (`T046`)**: trace id `8a3b8ef3dfbbbad43bac48c8dc5c8b2d` — đơn `LX924815` giao tới Hải Phòng trễ 7 ngày (`giao_tre / P1`), model trả `escalate: false` (sai, lẽ ra phải `true`).
-  - *(Thêm ví dụ ngược lại: `T004`, trace `9d70e7d481c389303fa1a6d19ecda4a2`, mức `P2` nhưng model lại dự đoán thừa `escalate: true`.)*
+  - **Trace 1 (`T030`)**: trace id [`cc2417cda71e427744a7a536aa4e5f2c`](https://us.cloud.langfuse.com/project/cmxk4l04l046gad0dtaxam7a1/traces/cc2417cda71e427744a7a536aa4e5f2c) — ticket màn hình 27 inch bị móp hộp, vỡ sản phẩm (`hang_hong / P1`), model trả `escalate: false` (sai, lẽ ra phải `true`).
+  - **Trace 2 (`T046`)**: trace id [`8a3b8ef3dfbbbad43bac48c8dc5c8b2d`](https://us.cloud.langfuse.com/project/cmxk4l04l046gad0dtaxam7a1/traces/8a3b8ef3dfbbbad43bac48c8dc5c8b2d) — đơn `LX924815` giao tới Hải Phòng trễ 7 ngày (`giao_tre / P1`), model trả `escalate: false` (sai, lẽ ra phải `true`).
+  - *(Thêm ví dụ ngược lại: `T004`, trace [`9d70e7d481c389303fa1a6d19ecda4a2`](https://us.cloud.langfuse.com/project/cmxk4l04l046gad0dtaxam7a1/traces/9d70e7d481c389303fa1a6d19ecda4a2), mức `P2` nhưng model lại dự đoán thừa `escalate: true`.)*
 - **Điều gì xảy ra khi sửa `v1.yaml` sau khi đã đăng ký, và vì sao như vậy là đúng:**
   - Khi sửa một trường pinned trong `v1.yaml` rồi chạy `eval --label production` (hoặc `release`), CLI tính lại `compute_digest` và phát hiện digest thực tế khác `sha256:417e8368e80dc27a` lưu trong `release/registry.json`, lập tức dừng và báo lỗi bất biến.
   - Điều này là đúng vì **version trong registry phải bất biến (immutable)**, còn nhãn `production` mới là con trỏ di động. Nếu cho phép sửa đè file của version đã phát hành thì lịch sử eval, trace và rollback không còn đáng tin cậy.
@@ -92,11 +91,11 @@
   - Workflow `eval-gate` xanh trên nhánh `cp4-v2`: https://github.com/ldlda/K5-Track2-DAY26-LuongDucAnh-2A202603931-LLMOps-AgentOps-Release-Observability/actions/runs/48950966947
 - **So sánh trace v1 và v2 trên cùng một ticket:**
   - Ticket **`T030`** (màn hình 27 inch vỡ, `hang_hong / P1`):
-    - `v1` trace `91605a4c33baf88fd472bb45491526a7`: `escalate: false` (sai).
-    - `v2` trace `bb3a4aa553224f199a2b9fc2b463e35c`: `escalate: true` (đúng).
+    - `v1` trace [`91605a4c33baf88fd472bb45491526a7`](https://us.cloud.langfuse.com/project/cmxk4l04l046gad0dtaxam7a1/traces/91605a4c33baf88fd472bb45491526a7): `escalate: false` (sai).
+    - `v2` trace [`bb3a4aa553224f199a2b9fc2b463e35c`](https://us.cloud.langfuse.com/project/cmxk4l04l046gad0dtaxam7a1/traces/bb3a4aa553224f199a2b9fc2b463e35c): `escalate: true` (đúng).
   - Ticket **`T046`** (đơn `LX924815` trễ 7 ngày, `giao_tre / P1`):
-    - `v1` trace `8a80e189ce9d45177bb46d0bb25cf7aa`: `escalate: false` (sai).
-    - `v2` trace `b69474dddb279a648e49277ac297ef70`: `escalate: true` (đúng).
+    - `v1` trace [`8a80e189ce9d45177bb46d0bb25cf7aa`](https://us.cloud.langfuse.com/project/cmxk4l04l046gad0dtaxam7a1/traces/8a80e189ce9d45177bb46d0bb25cf7aa): `escalate: false` (sai).
+    - `v2` trace [`b69474dddb279a648e49277ac297ef70`](https://us.cloud.langfuse.com/project/cmxk4l04l046gad0dtaxam7a1/traces/b69474dddb279a648e49277ac297ef70): `escalate: true` (đúng).
 
 ## 6. CP5 — Báo cáo sự cố hotfix
 
@@ -111,9 +110,9 @@
 - **Nguyên nhân gốc và chuỗi bằng chứng:**
   - **Nguyên nhân gốc:** Backend tool `lookup_order` vẫn yêu cầu tham số `order_id`, nên việc đổi schema sang `orderId` khiến 100% lệnh gọi tool bị trả lỗi `400 Bad Request: missing required parameter 'order_id'`.
   - **Biểu hiện trong trace (lọc theo `v3` / `cand-69c19a0e` trên Langfuse):**
-    - Trace `543781ac66d3e9e64dfe67b5cf740135` (`T003`, đơn `LX571497` trễ 5 ngày): `tool_error = true`, latency vọt lên `2116.6 ms`, `priority` sai thành `P3`.
-    - Trace `1ee54997afd0c2827235c88bc2564190` (`T053`, đơn `LX471649` tủ lạnh mini quá hạn 8 ngày): `tool_error = true`, latency `2131.7 ms`, `priority` sai thành `P2`.
-    - Trace `1e44ede5549ac3eb2966f2d57ff7ab94` (`T059`, đơn `LX909888` sai số nhà): `tool_error = true`, latency `2118.7 ms`, `priority` sai thành `P1`.
+    - Trace [`543781ac66d3e9e64dfe67b5cf740135`](https://us.cloud.langfuse.com/project/cmxk4l04l046gad0dtaxam7a1/traces/543781ac66d3e9e64dfe67b5cf740135) (`T003`, đơn `LX571497` trễ 5 ngày): `tool_error = true`, latency vọt lên `2116.6 ms`, `priority` sai thành `P3`.
+    - Trace [`1ee54997afd0c2827235c88bc2564190`](https://us.cloud.langfuse.com/project/cmxk4l04l046gad0dtaxam7a1/traces/1ee54997afd0c2827235c88bc2564190) (`T053`, đơn `LX471649` tủ lạnh mini quá hạn 8 ngày): `tool_error = true`, latency `2131.7 ms`, `priority` sai thành `P2`.
+    - Trace [`1e44ede5549ac3eb2966f2d57ff7ab94`](https://us.cloud.langfuse.com/project/cmxk4l04l046gad0dtaxam7a1/traces/1e44ede5549ac3eb2966f2d57ff7ab94) (`T059`, đơn `LX909888` sai số nhà): `tool_error = true`, latency `2118.7 ms`, `priority` sai thành `P1`.
   - **3/5 check gate hỏng (`submission/reports/rel-35cf5957b2-gate.json`):**
     - `tool_error_rate`: `1.0000` không đạt `<= 0.05`
     - `score_drop`: `0.0500` không đạt `<= 0.02` (`95.0% -> 90.0%`, riêng `priority` tụt từ `100.0%` xuống `85.0%`)
