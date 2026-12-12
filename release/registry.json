@@ -18,6 +18,15 @@
       "commit_message": "v2 add escalate rule, P1-P3 priority rules, and concise example",
       "created_at": "2026-12-12T08:09:40+00:00",
       "langfuse_version": 2
+    },
+    {
+      "version": 3,
+      "digest": "sha256:69c19a0e882c0e6c",
+      "bundle_path": "release/bundles/v3-hotfix.yaml",
+      "model": "logix-mini",
+      "commit_message": "Đồng bộ naming camelCase theo Order API v2",
+      "created_at": "2026-12-12T08:10:40+00:00",
+      "langfuse_version": 3
     }
   ],
   "labels": {
@@ -37,6 +46,20 @@
       "to": 2,
       "at": "2026-12-12T08:09:45+00:00",
       "reason": "release rel-45bac9400b: PASS"
+    },
+    {
+      "label": "production",
+      "from": 2,
+      "to": 3,
+      "at": "2026-12-12T08:10:45+00:00",
+      "reason": "override emergency-promotion-v1: Sales yeu cau day hotfix gap trong toi nay (INC-2601)"
+    },
+    {
+      "label": "production",
+      "from": 3,
+      "to": 2,
+      "at": "2026-12-12T08:10:49+00:00",
+      "reason": "rollback: Tool lookup_order loi 400 do doi order_id thanh orderId, score va p95 latency suy giam (INC-2601)"
     }
   ]
 }
